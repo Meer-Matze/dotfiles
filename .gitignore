@@ -1,0 +1,6 @@
+# 本地备份 / 编辑器临时文件
+*.bak
+*.swp
+.DS_Store
+
+# zsh 运行时内容由 zsh/.gitignore 负责（plugins/、local.zsh、*.zwc、.zcompdump*）

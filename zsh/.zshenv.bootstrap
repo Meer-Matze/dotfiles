@@ -1,0 +1,16 @@
+# ~/.zshenv —— ZDOTDIR 引导（由 dotfiles/install.sh 链接）
+#
+# zsh 的启动顺序：/etc/zsh/zshenv -> $ZDOTDIR/.zshenv。
+# 若系统没有设置 ZDOTDIR（例如 macOS 或未改过 /etc/zsh/zshenv 的机器），
+# zsh 会读取 ~/.zshenv，也就是本文件；此时我们自行把 ZDOTDIR 指到配置目录，
+# 再 source 真正的 zsh/.zshenv。
+#
+# 若系统已经设置 ZDOTDIR（如 Debian 的 /etc/zsh/zshenv），本文件不会被读取，
+# 因此不会出现重复 source。
+
+if [[ -z ${ZDOTDIR:-} ]]; then
+  export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+  export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
+fi
+
+[[ -f "$ZDOTDIR/.zshenv" ]] && source "$ZDOTDIR/.zshenv"
