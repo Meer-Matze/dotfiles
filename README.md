@@ -1,6 +1,6 @@
 # dotfiles
 
-集中管理 zsh、Neovim、fastfetch 的个人配置，通过符号链接安装到系统路径。
+集中管理 zsh、Neovim、fastfetch、git 的个人配置，通过符号链接安装到系统路径。
 
 ## 目录结构
 
@@ -15,8 +15,11 @@ dotfiles/
 │   ├── init.lua
 │   └── lua/{basic,keybindings,plugins,colorscheme}.lua
 │       └── plugin-config/{nvim-tree,bufferline,lualine}.lua
-└── fastfetch/             # -> ~/.config/fastfetch
-    └── config.jsonc
+├── fastfetch/             # -> ~/.config/fastfetch
+│   └── config.jsonc
+└── git/                   # -> ~/.config/git
+    ├── config             # 通用 git 配置（入库）
+    └── setup-local.sh     # 交互式生成/更新本机私有配置（不入库）
 ```
 
 | 仓库路径 | 系统路径 | 说明 |
@@ -25,6 +28,7 @@ dotfiles/
 | `zsh/.zshenv.bootstrap` | `~/.zshenv` | 系统没有配置 `ZDOTDIR` 时自动接管 |
 | `nvim/` | `~/.config/nvim` | packer 管理插件（插件本体不入库） |
 | `fastfetch/` | `~/.config/fastfetch` | 单文件配置 |
+| `git/` | `~/.config/git` | 通用配置入库；个人/机器隐私信息放 `config.local`（不入库） |
 
 ## 依赖
 
@@ -32,6 +36,14 @@ Arch：
 
 ```sh
 paru -S zsh neovim fastfetch eza bat fd fzf zoxide starship ripgrep
+```
+
+Fedora：
+
+```sh
+sudo dnf install zsh neovim fastfetch eza bat fd-find fzf zoxide ripgrep
+# starship 若仓库未提供，可用官方脚本安装
+curl -sS https://starship.rs/install.sh | sh
 ```
 
 Ubuntu / Debian：
@@ -55,7 +67,7 @@ brew install zsh neovim fastfetch eza bat fd fzf zoxide starship ripgrep
 ## 安装
 
 ```sh
-git clone <你的仓库地址> ~/dotfiles
+git clone https://github.com/Meer-Matze/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ./install.sh
 exec zsh        # 或新开终端
@@ -63,11 +75,12 @@ exec zsh        # 或新开终端
 
 脚本行为：
 
-1. 现有的 `~/.config/{zsh,nvim,fastfetch}`、`~/.zshenv` 会被**移动**到
+1. 现有的 `~/.config/{zsh,nvim,fastfetch,git}`、`~/.zshenv` 会被**移动**到
    `~/.dotfiles-backup/<时间戳>/`，不会删除任何配置；
-2. 建立 4 个符号链接（重复执行安全，已链接的会跳过）；
+2. 建立 5 个符号链接（重复执行安全，已链接的会跳过）；
 3. 创建 `~/.local/state/zsh` 与 `~/.cache/zsh`；
-4. **不需要 sudo**，也不修改系统文件。
+4. 检测到旧版 `~/.gitconfig`（非链接）时会自动备份，避免与 `~/.config/git/config` 重复生效；
+5. **不需要 sudo**，也不修改系统文件。
 
 如果登录 shell 还不是 zsh：
 
@@ -92,6 +105,27 @@ git clone --depth 1 https://github.com/wbthomason/packer.nvim \
 
 然后启动 `nvim`，执行 `:PackerSync` 安装插件。
 
+### Git 配置
+
+通用配置在 `git/config`（已纳入仓库），只放无隐私的通用选项。
+个人/机器相关信息（`user.name`、`user.email`、`credential.helper` 等）放在
+`~/.config/git/config.local`，该文件被 `.gitignore` 忽略，不会入库。
+
+推荐用交互脚本生成/更新（隐私信息手动输入，**直接回车 = 不修改该项**）：
+
+```sh
+./git/setup-local.sh
+```
+
+脚本会逐项提示并给出示例，例如：
+
+- `user.name`：`Your Name`
+- `user.email`：`you@example.com`
+- `credential.helper`：`cache --timeout=3600` 或 `/path/to/git-credential-manager`
+
+`install.sh` 在交互式运行时也会提示是否执行该脚本；非交互模式会打印手动执行命令。
+这样可以避免把姓名、邮箱或 WSL/Windows 专用凭据助手路径同步到仓库/其他机器。
+
 ## 日常使用
 
 - 所有配置都是符号链接，**直接编辑 `~/.config/zsh`、`~/.config/nvim` 等目录
@@ -104,16 +138,17 @@ git clone --depth 1 https://github.com/wbthomason/packer.nvim \
 ## 卸载 / 回滚
 
 ```sh
-rm ~/.zshenv ~/.config/zsh ~/.config/nvim ~/.config/fastfetch
+rm ~/.zshenv ~/.config/zsh ~/.config/nvim ~/.config/fastfetch ~/.config/git
 # 然后从备份恢复（把 <时间戳> 换成实际的）
 cp -a ~/.dotfiles-backup/<时间戳>/. ~/.config/
-mv ~/.dotfiles-backup/<时间戳>/.zshenv ~/.zshenv   # 如备份过
+mv ~/.dotfiles-backup/<时间戳>/.zshenv ~/.zshenv     # 如备份过
+mv ~/.dotfiles-backup/<时间戳>/.gitconfig ~/.gitconfig # 如备份过
 ```
 
 ## 说明
 
 - 不纳入仓库的内容：zsh 插件（`~/.local/share/zsh/plugins/`）、
   `~/.local/state/zsh`（history）、`~/.cache/zsh`、`local.zsh`、
-  `~/.gitconfig`（含机器相关的凭据助手路径）。
+  `git/config.local`（机器相关的凭据助手等）。
 - 本仓库的 zsh 部分基于 [radleylewis/zsh](https://github.com/radleylewis/zsh)（MIT License，
   Copyright (c) 2026 Radley Sidwell-Lewis），已做本地修改。

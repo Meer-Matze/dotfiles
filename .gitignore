@@ -4,3 +4,6 @@
 .DS_Store
 
 # zsh 运行时内容由 zsh/.gitignore 负责（plugins/、local.zsh、*.zwc、.zcompdump*）
+
+# machine-local git config (credentials, etc.)
+git/config.local

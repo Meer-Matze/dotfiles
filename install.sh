@@ -39,6 +39,14 @@ link "$DOTFILES/zsh/.zshenv.bootstrap" "$HOME/.zshenv"
 link "$DOTFILES/zsh"                   "$HOME/.config/zsh"
 link "$DOTFILES/nvim"                  "$HOME/.config/nvim"
 link "$DOTFILES/fastfetch"             "$HOME/.config/fastfetch"
+link "$DOTFILES/git"                   "$HOME/.config/git"
+
+# 旧版 ~/.gitconfig 迁移：避免与 ~/.config/git/config 重复生效
+if [[ -f "$HOME/.gitconfig" && ! -L "$HOME/.gitconfig" ]]; then
+  mkdir -p "$BACKUP"
+  mv "$HOME/.gitconfig" "$BACKUP/"
+  echo "bak  $HOME/.gitconfig -> $BACKUP/ (已迁移到 ~/.config/git/)"
+fi
 
 # 登录 shell 不是 zsh 时给出提示；只有显式传 --chsh 才会修改（可能需要密码）
 if [[ "$SHELL" != *zsh ]]; then
@@ -47,6 +55,19 @@ if [[ "$SHELL" != *zsh ]]; then
   else
     echo "提示：当前登录 shell 是 $SHELL；如需切换：chsh -s $(command -v zsh)"
   fi
+fi
+
+# 本机 Git 私有配置（姓名/邮箱/凭据助手等，不入库）
+if [[ -t 0 && -t 1 ]]; then
+  echo
+  read -r -p "是否现在配置本机 Git 私有信息（user.name/email、credential.helper）？[y/N] " ans
+  if [[ "$ans" =~ ^[Yy]$ ]]; then
+    "$DOTFILES/git/setup-local.sh"
+  else
+    echo "提示：稍后可执行 $DOTFILES/git/setup-local.sh 配置本机私有 Git 信息。"
+  fi
+else
+  echo "提示：执行 $DOTFILES/git/setup-local.sh 配置本机私有 Git 信息（user.name/email、credential.helper 等）。"
 fi
 
 echo

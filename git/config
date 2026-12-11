@@ -1,0 +1,39 @@
+# 通用 Git 配置（入库）。个人/机器相关信息放 ~/.config/git/config.local（不入库）。
+
+[init]
+	defaultBranch = main
+
+[core]
+	editor = nvim
+	pager = bat --style=plain --paging=always
+	autocrlf = false
+
+[pull]
+	rebase = true
+
+[push]
+	default = current
+	autoSetupRemote = true
+
+[fetch]
+	prune = true
+
+[diff]
+	algorithm = histogram
+
+[merge]
+	conflictstyle = zdiff3
+
+[rerere]
+	enabled = true
+
+[branch]
+	sort = -committerdate
+
+[commit]
+	verbose = true
+
+# 本机私有配置（user.name/email、credential.helper、editor、pager 等）
+[include]
+	path = ~/.config/git/config.local
+
