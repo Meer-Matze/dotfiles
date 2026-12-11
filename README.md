@@ -1,6 +1,6 @@
 # dotfiles
 
-集中管理 zsh、Neovim、fastfetch、git 的个人配置，通过符号链接安装到系统路径。
+集中管理 zsh、Neovim、fastfetch、git、bat、tealdeer、lf、ssh 的个人配置，通过符号链接安装到系统路径。
 
 ## 目录结构
 
@@ -17,9 +17,17 @@ dotfiles/
 │       └── plugin-config/{nvim-tree,bufferline,lualine}.lua
 ├── fastfetch/             # -> ~/.config/fastfetch
 │   └── config.jsonc
-└── git/                   # -> ~/.config/git
-    ├── config             # 通用 git 配置（入库）
-    └── setup-local.sh     # 交互式生成/更新本机私有配置（不入库）
+├── git/                   # -> ~/.config/git
+│   ├── config             # 通用 git 配置（入库）
+│   └── setup-local.sh     # 交互式生成/更新本机私有配置（不入库）
+├── bat/                   # -> ~/.config/bat
+│   └── config             # 主题与语法映射
+├── tealdeer/              # -> ~/.config/tealdeer
+│   └── config.toml        # tldr 样式与自动更新
+├── lf/                    # -> ~/.config/lf
+│   └── icons              # 文件图标定义（lf 本体需另行安装）
+└── ssh/                   # -> ~/.ssh/config（仅链接该文件）
+    └── config             # SSH 客户端配置，不含私钥/known_hosts
 ```
 
 | 仓库路径 | 系统路径 | 说明 |
@@ -29,6 +37,10 @@ dotfiles/
 | `nvim/` | `~/.config/nvim` | packer 管理插件（插件本体不入库） |
 | `fastfetch/` | `~/.config/fastfetch` | 单文件配置 |
 | `git/` | `~/.config/git` | 通用配置入库；个人/机器隐私信息放 `config.local`（不入库） |
+| `bat/` | `~/.config/bat` | bat 主题、tab 与语法映射 |
+| `tealdeer/` | `~/.config/tealdeer` | tldr 样式与自动更新设置 |
+| `lf/` | `~/.config/lf` | 文件图标定义（lf 本体需另行安装） |
+| `ssh/config` | `~/.ssh/config` | 仅 SSH 客户端配置，不含私钥与 `known_hosts` |
 
 ## 依赖
 
@@ -75,9 +87,10 @@ exec zsh        # 或新开终端
 
 脚本行为：
 
-1. 现有的 `~/.config/{zsh,nvim,fastfetch,git}`、`~/.zshenv` 会被**移动**到
-   `~/.dotfiles-backup/<时间戳>/`，不会删除任何配置；
-2. 建立 5 个符号链接（重复执行安全，已链接的会跳过）；
+1. 现有的 `~/.config/{zsh,nvim,fastfetch,git,bat,tealdeer,lf}`、`~/.ssh/config`、`~/.zshenv`
+   会被**移动**到 `~/.dotfiles-backup/<时间戳>/`（保留原相对路径，例如
+   `.config/bat/config`、`.ssh/config`），不会删除任何配置；
+2. 建立 9 个符号链接（重复执行安全，已链接的会跳过）；
 3. 创建 `~/.local/state/zsh` 与 `~/.cache/zsh`；
 4. 检测到旧版 `~/.gitconfig`（非链接）时会自动备份，避免与 `~/.config/git/config` 重复生效；
 5. **不需要 sudo**，也不修改系统文件。
@@ -138,17 +151,16 @@ git clone --depth 1 https://github.com/wbthomason/packer.nvim \
 ## 卸载 / 回滚
 
 ```sh
-rm ~/.zshenv ~/.config/zsh ~/.config/nvim ~/.config/fastfetch ~/.config/git
-# 然后从备份恢复（把 <时间戳> 换成实际的）
-cp -a ~/.dotfiles-backup/<时间戳>/. ~/.config/
-mv ~/.dotfiles-backup/<时间戳>/.zshenv ~/.zshenv     # 如备份过
-mv ~/.dotfiles-backup/<时间戳>/.gitconfig ~/.gitconfig # 如备份过
+rm ~/.zshenv ~/.ssh/config
+rm ~/.config/{zsh,nvim,fastfetch,git,bat,tealdeer,lf}
+# 然后从备份恢复（把 <时间戳> 换成实际的；备份保留了原相对路径）
+cp -a ~/.dotfiles-backup/<时间戳>/. ~/
 ```
 
 ## 说明
 
 - 不纳入仓库的内容：zsh 插件（`~/.local/share/zsh/plugins/`）、
   `~/.local/state/zsh`（history）、`~/.cache/zsh`、`local.zsh`、
-  `git/config.local`（机器相关的凭据助手等）。
+  `git/config.local`（机器相关的凭据助手等）、SSH 私钥与 `known_hosts`。
 - 本仓库的 zsh 部分基于 [radleylewis/zsh](https://github.com/radleylewis/zsh)（MIT License，
   Copyright (c) 2026 Radley Sidwell-Lewis），已做本地修改。

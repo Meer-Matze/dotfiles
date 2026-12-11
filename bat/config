@@ -1,0 +1,9 @@
+# 主题：Catppuccin Frappé
+--theme="Catppuccin Frappe"
+
+# Tab 渲染为 2 个空格
+--tabs=2
+
+# 让 zsh 系文件也用 shell 语法高亮
+--map-syntax=".zshrc:Bourne Again Shell (bash)"
+--map-syntax=".zsh:Bourne Again Shell (bash)"

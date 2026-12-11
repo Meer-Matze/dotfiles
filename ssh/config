@@ -1,0 +1,4 @@
+Host github.com
+    IdentityFile ~/.ssh/id_ecdsa_p384
+    IdentitiesOnly yes
+

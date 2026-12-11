@@ -22,9 +22,11 @@ link() {
       echo "      请先执行：sudo chown -R $(id -un):$(id -gn) \"$dst\"" >&2
       exit 1
     fi
-    mkdir -p "$BACKUP"
-    mv "$dst" "$BACKUP/"
-    echo "bak  $dst -> $BACKUP/"
+    # 备份时保留相对路径，避免不同目录下的同名文件（如 bat/config 与 ssh/config）互相覆盖
+    local rel="${dst#"$HOME"/}"
+    mkdir -p "$BACKUP/$(dirname "$rel")"
+    mv "$dst" "$BACKUP/$rel"
+    echo "bak  $dst -> $BACKUP/$rel"
   fi
 
   mkdir -p "$(dirname "$dst")"
@@ -40,6 +42,11 @@ link "$DOTFILES/zsh"                   "$HOME/.config/zsh"
 link "$DOTFILES/nvim"                  "$HOME/.config/nvim"
 link "$DOTFILES/fastfetch"             "$HOME/.config/fastfetch"
 link "$DOTFILES/git"                   "$HOME/.config/git"
+link "$DOTFILES/bat"                   "$HOME/.config/bat"
+link "$DOTFILES/tealdeer"              "$HOME/.config/tealdeer"
+link "$DOTFILES/lf"                    "$HOME/.config/lf"
+# 只链接 config，保留 ~/.ssh 下本机的私钥与 known_hosts
+link "$DOTFILES/ssh/config"            "$HOME/.ssh/config"
 
 # 旧版 ~/.gitconfig 迁移：避免与 ~/.config/git/config 重复生效
 if [[ -f "$HOME/.gitconfig" && ! -L "$HOME/.gitconfig" ]]; then
